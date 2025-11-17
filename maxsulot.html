@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Responsiv Navbar va Savatcha</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100">
+
+  <!-- Navbar -->
+  <nav class="bg-gray-800 text-white flex items-center justify-between px-4 py-3">
+    <!-- Chap tomondagi menu va menu tugmasi -->
+    <div class="flex items-center space-x-4">
+      <!-- Kichik ekranlarda menu tugmasi -->
+      <button id="menuBtn" class="md:hidden p-2 hover:bg-gray-700 rounded" aria-label="Menu tugmasi">☰ Menu</button>
+      <!-- Katta ekranlarda doim ko'rinadigan menu -->
+      <div id="menuSidebar" class="hidden md:flex space-x-6">
+        <a href="index.html" class="hover:text-yellow-400">Home</a>
+        <a href="maxsulot.html" class="hover:text-yellow-400">Maxsulotlar</a>
+        <a href="#" class="hover:text-yellow-400">  </a>
+        <a href="#" class="hover:text-yellow-400">Contact</a>
+      </div>
+    </div>
+
+    <!-- O'ng tomonda savatcha tugmasi va soni -->
+    <div class="relative">
+      <button id="cartBtn" class="p-2 hover:bg-gray-700 rounded" aria-label="Savatcha tugmasi">🛒</button>
+      <span id="cartCount" class="absolute -top-1 -right-1 bg-red-600 text-xs rounded-full px-1.5 hidden">0</span>
+    </div>
+  </nav>
+
+  <!-- Kichik ekranlarda ochiladigan menu (sidebar) -->
+  <aside id="mobileMenuSidebar" class="fixed top-0 left-0 w-48 h-full bg-gray-900 text-white p-4 space-y-4 hidden z-20">
+    <button id="closeMenuBtn" class="mb-4 p-2 bg-red-600 rounded hover:bg-red-700">✕ Yopish</button>
+    <a href="#" class="block hover:text-yellow-400">Home</a>
+    <a href="#" class="block hover:text-yellow-400">Products</a>
+    <a href="#" class="block hover:text-yellow-400">About</a>
+    <a href="#" class="block hover:text-yellow-400">Contact</a>
+  </aside>
+
+  <!-- Savatcha paneli -->
+  <aside id="cartSidebar" class="fixed top-0 right-0 w-64 h-full bg-white shadow-lg p-4 hidden z-20 flex flex-col">
+    <h2 class="text-lg font-semibold mb-4">Savatcha</h2>
+    <ul id="cartItems" class="flex-grow overflow-auto space-y-2">
+      <!-- Sotib olingan narsalar shu yerga qo'shiladi -->
+    </ul>
+    <div class="mt-4 border-t pt-2 text-right font-semibold text-gray-700" id="totalPrice">Umumiy narx: 0 so'm</div>
+    <button id="checkoutBtn" class="mt-4 bg-green-600 text-white py-2 rounded hover:bg-green-700">Buyurtma qilish</button>
+  </aside>
+
+  <!-- Asosiy kontent -->
+  <main class="p-4">
+    <h1 class="text-2xl font-bold mb-6 text-center">Mahsulotlar</h1>
+    <!-- <p>Agar</p> -->
+
+    <div id="products" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+      <!-- Mahsulotlar -->
+      <div class="bg-white p-4 rounded shadow flex flex-col">
+        <img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBxISEhUSEhMVFhUXGRcXFxgYFxcXGBUYGBUYGBgXFhkYHSggGB0lHRgXITEhJSkrLi4uFx8zODMsNygtLisBCgoKDg0OGhAQGi0mICUvLy0tKy0vKy0tLS0tNy0tLS0tKy0tLS0tLS0tLS0tLS0rLS0tLS0tLS0tLS0tLS0tLf/AABEIAOEA4QMBIgACEQEDEQH/xAAcAAEAAQUBAQAAAAAAAAAAAAAABAECAwUGBwj/xABEEAABAwICBgYHBgMGBwAAAAABAAIRAyEEMQUSQVFhcQYigZGhwQcTMlKx0fBCYnKS4fEUI8IVM1OCorIWQ2Nzk9Li/8QAGgEBAAMBAQEAAAAAAAAAAAAAAAECAwQFBv/EACsRAAICAQMDAwMEAwAAAAAAAAABAgMRBCExEhNRFEFhBTKxIkKBoSMzkf/aAAwDAQACEQMRAD8A9xREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBFa94aJJAG8mFAr6cwzPaqt7Ot/tlQ5Jcssot8I2KLn63S/DNMdc7obE8tYhR39M6f2aTzzLR8JWbvrX7jVaa1/tZ1CLj3dNHbKH+v/5V1Hpp1odRgbSHSeyQAe9V9TV5/Jb0d2M4/B1yKPgcbTrN16bpHiOBGxSFsnndHO008MIiKSAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIDi+kvTcUK5wzIDmxLnAkSRMCOEZ71qK/SHEPsarpzhsNt2RK5j0lNLdI1zeD6oj/x0wY8fFarQ2m30zq1Os2TEmSBwPC9l5t0puTwz2tPXWoJ9J2FSq5x6xLjvJJJ71iuRcROw+aYTFtqiaZkXkwRkYuTlfZzUiFxs61gwFsbQOfzVgbO2eU239iyNaNnI3J/dAVBZFrGbP18cyqxv+XYqcvkrggMmBxdSm7XYSx3CCI3cRwIXY6H6VMfDa0NOx32Xc/d+C4hrMryspgraq6VfBhdp4Wc/wDT1ZrgRIMg7QqrzfRmmKtD2HS3ax3s/p2Ls9E6cp17ey/3Tt/CdvxXo1aiM9uGeTdpZ178o2qIi6DlCIiAIiIAiIgCIiAIiIAiIgCIiAIiIDxX0pmdIPB/w6fn+viuNa+Y1TkSDM7F2XpaZ6vSIdb+ZRYfyOc0/FcY8DPKO7ab/Fedav1s9qh/44knBY59J2u07pBycAcj4rrtGaUZX9mxGbT8eIXBgnMEReeNvnPeq4SoWwWuMi4O0WKxlHJ0KR6W95P18lYfrguf0bp4GG1D1i4CdkHba42b10AG4+fxWLWDRMtvG88bfBWzaAe+c1lAWNxIvEmdigkq10j68lW+z5KjWRMT2kn4pzEcjf8AVAVaQTO7gbd6up1DskbxkTy4LBql12uPbcHeCP2Kzd9whDR0ei+lL6dq0vbvjrtH9S67B42nVbrU3Bw4bOY2Lys2b1ncCQD32uCpOj8S+kQabiCO2RuM5rrq1Uo7S3Rw3aKM947P+j1NFzWiOlbHkMrRTebAz1XH+k810q9CE4zWYnlWVyreJIIiK5QIiIAiIgCIiAIiIAiIgCItT0p0m7DYWpWZq64gN1gS2S4C4BE5naobwssmMXJpI4/0x6PBp0cQGEmmXMc4CdVrgDf/ADNF+PFeP4iqCAN7o7pXoeL6d45wLSaUEQR6sEEEQbOJsvOcbhnNMn2ZkEWg8YsFwTnGcso9emqcIdMjKHQAI4K2hAHOJ2zkFGFe8cu5ZWOFt0dizaN0yWBc35cFsdD6cfTbc6zLEt922wnIWyWrpv8AJKbBIdN4HnPZBVcJ8lt1wd/gsUyqzWpmZz3i5sSN31Kkju+t64HBVnMkBxZsJadh/X4ro8H0ga7qkP1gNuqQ6BMyPkspQxwXUsm8AyVodc7xzWuqaaGxvio1TSVR46p1Z3D5quCxujbfc80c5rbktB32GS5r1z3C7ndp8leGzlBFuOxMBm5rY2ltMm1r77WyzWGvpcX1Wk8zC1Ybnc322kclhqkgHUuRnv4nmpwMG2ZpNxOQjfnnPFd96NcU91Co17p1X2yESAYHD5ry54cYIIAt37fBTtGVTL2gmBq3vu48gtarO3LJjfT3YdJ7mCi876FY8sxGoT1ag1c/tC4PxHavRF6VVqsjk8W+l1S6WERFqYhERAEREAREQBERAFyvpHfGFA31G8Mg4+S6pcZ6SnHUot2FzjG+G7L8Vle8Vs30yzbE82qULEzO39FAr0cxFtn13rcOpX+1bYYhYKlEGY7V5OT3jkMXgNSS0GN27lwUQOnll9bF1NXDwInPnf4rVY3R49ptju2H5FbRnnkzcMcGBh8lfSJmNlh4fuo2HkWNiLQVmB2cvGyYJ+TK8Wmdqm6NMui9m+ahNdYgbO/JSdG1dR3Wk2+B3cZUPgLk2jX7IkzAPiqQXtgkBwzjKc4KtpjWc5022Cbg7SfDuUkmBbx5/JZGpiovN594gRuE/JX0Ya0AHK2ckwVTMxHOdxmEpNA6u7Lu+u5QSX1RMW+1PgUcRnvjyWOvUIBi8eCu9YCdUZ7uCBh0HPMTHcb/ABCmaLPtcx/tA8lFaZixFyL7QA4eSk4GIIkZ5T+qEGxp13MIe2xBBBPvAyLDkvYMJXFRjXjJwDh2iV4q+o1gAJtsklxt3r03oHjRVwjYM6jnM8x4OXZo5Yk4nnfUIZipHRIiL0DyQiIgCIiAIiIAiIgC859MdZ7G4YtMdaoDxs3f2rsMb0kwlJ2pUrsDsiBLo56oMdq4T0uaRoVqND1VWnUIqGQ1zSQCw3IGVwFhdKLg1k6tNGSsi8Hn7tLVfe8G/JR3aUq+98u7JRnrGSvPSR7LL6uJcc3O49Yx3SrP4x+Rcew91irHLE5XwihV1YzOfMkrMHTBAJMieF/3UUlUa4gyCpwRlo2JGZ3gKTgg5xJ6u4HbeOzf3KDSqhzTvESM5AOYG/atpo6q0O1XZuyEE3z7MvBUkti0XuSfVkOzgS3lEEEd5WRr3ezF4zGQz+W9VqMEapyNlc1hAsdu7mfNZGxa8R9o5/oszRHLxVryGtJdf6jzWA4ljQ4a4cQTzJ4BMDJfSdctN5OXZfyV2oBJNoECds3kdpCj/wAdTmRJOeWVoIlBpA+6O26YGSfVGrBJ2GeBBiZBUbSEDVAO/hnHxUZ2MedsclZrTxQIuC9X9ExP8JU3eudH5GLydq67oZ0sfhGOp+ra+mX62eq4SGgkG4OWUdq2onGE8s5tXXKyvpij2FFo9FdK8LXgCoGPP2Hw0nlsd2FbxenGSkspnhyhKDxJYCIisVCIiAIqOMXNguR0702pslmHh78tc+wOUXf8OJVJ2RgsyZpXVOx4ijo9KaTo4dnrKzwxvHMncBtK846S9M6teWUdanSyseu78Th7I4DvK0mkcXUrO16ry5xzJE23AD2eS1tYgbYtaZA8bFedbqpT2jsj16NDGveW7/osfldavSLwYjf5KdUqHK/Zl32Wr0k+zZzlYx5OyXBGcVY4q1zlY5y0RRlxesbiqEq2FYpgFUVVapIKhx2WO9T8FpIsMkTx2/VyoEIj3C2NvX0yXCAwC8iXEwRdYP7RqnJxGeXEyoLVcCq4SLZbJRrOd7TieZJVzVha5ZGlVZZIk0yslM27So9NyztVWWSMgcFUG8rGVQ1FBYkAqRgyetxPkB5LXiqp+FMti+eaqyUTmNNusbbN99vd4roNDdJsRQgNqS0fYf1hG4bR2Fc+3uPms+YzURm4vKZE64zWJLJ6Zo7pzh3QK38kmwJuwnns7V1FN4cAWkEHIgyDyK8Mc7IA9uR/VTdFaZr4YzSqO4tMFhPEHyvxXZXrHxNHnXfTlzW/4PaEXm//AB/if8Oj/r+aLq9RX5OH0lvggdK+l/ra1SiS5tNjnM1RYHVcQXOi7rjLLJaVtRjrNc3fAgyOS13SQauNxI/61XxeSFqnNnn9ZLgti5SbbPWoahBJI6RzQfHLzWD1Mza/KLc9/ELTMxVQZVHd5I7ipLdJPGcOG0EAHlIWXbZv3EZ6lEAQYaNgJkd5Wp01hKkN1Wk32cltW6Wac2GNtwY5TCkGsxwJDgd19U8fahQsxLbSOPLHT1muHGD5BWubwd+V3yXV1cNO6OP7LGMF9furdz4I7fycqCZjUfzjLzVHyPsPPIfNdQ7CbFifhfr6zU91eCO0/Jzk/df+VUne13d+q3xw3A+SxvwwU91eCO0/JpC77ru5BU+67w+a2lTDLA6jCsrF4Kut+SH6z7rvD5o6p9094Un1So5oU9S8EdL8mBtY+4e8K9tR0WYfzD5K/V+vmsgCNrwOl+SM/HObnRdxIcHfAKjNN5g0yDxPlC2NCm5xgD5DmoHSakAaUZw6Tvgi3xVodMn0tGdinCPUpEiljHVPZa2dxff/AGq8Mq+6z8x+S0lJp2TOdu9bXC6Sc0dbrc+y31vUThjgmuzq+4kihUJAhg4SZK3GFoENGU9ypg2io3WaAQVsKVAC6wbbOhYRjpsv9fUKQ2k7VkxGy0H4pCqSq4JbKuAkbY+KEq08OHxVQFYqbD+zX7kXff2WNyqu7sHl+qPKemjNXSGJ/wC4T3tB81pZXQ+kZmrpHEcTTPfSYuclYz+5nXVvXF/CAzVSgzWMqpcyNVw3bFjBsqhVLovD3BwhxETkbbsslKZpB4zh3h8FClFGEyU2jaUccDGvAnOCbHlF1kBYb64I3blp5V7HWhV6ET3GbZ9MyMo+slhNESZPLeoXrDbh8/0WVuNeM4PMfJQ4MsrEVq07Ekd0+QlRX0Bx3/UqT/EtJAIcNtjnGxZZpETrQd2W3ZO9Rhot1JmrqUOCsZhTumPgtuaAI1tg8eUG6s9SM944x+idTGEatuHk8Pq/FZ8No8uPAZn62raYbR5dcghvJSatjqtFgMhunPwU9TIwiOaLGt1QIvdcp0od1qYG4nvjNdZXOY427f2XH9I3/wAxvI/FX0/3mWp/1EGkfks7CDICw0mhSWASF0yOWtPB1PRc/wAp34v6WrcNC0/Rr+7d+LyF/ArbyuSXJ1x4DlQFJSVUsVWSmJIHEDxWKVuNCdH8TXe3VpuayQS9w1WxMmJ9rsVoxcnhIrOaistnrP8ADhFnRezg+cyeN+lPRlVuMdWNN5pvawh4BLZDdUgkZGwzXCseJsV9PLU6W6NYTE/31Bjj70arh/mbB8Vzz0+XlM7KtZ0pRaPnkVFSV61pL0TYZ0mhVqUjudFRvcYd4rktI+jXH0pLGsrD7jod2tfHgSsZUzXsdcNVXL3OUaVcCr8dgq1ExWpVKZ++0t7iRB7FHbUWDTOlSTWxlCqrC5CVGCclSrgrQVcpKl4VElUlCUCMjzVHhXKjkCDXEZKbgqr6rgwkySIMwbGTflKgqZol0VQcs47ioaWAm87G5r1bubBzsb8Bntmfio9S4dG4jnwCzE7+KwuOwb/NYs3RFePqeC1GleiuMrUxiqNBz6LZaSy7hq3PUHWI4gHat9gMA+q9tOm0uc7Ibb79wG0r27o/o3+Gw9KhIOo2CRtcbuPeSurSV5k2cWvuUYqPuz5Pw7lMY242+S+i+lHQHBY6Xvp+rqn/AJtOGun7wyf2heSdI/R5jcES4N9fRH26YJIH32Zt7JHFdFlbW5z03xezMHR0fyj+I/ALZqH0ZwlSozVpsc92sbNaSchnuXcaK6A13wazhSbuHWd4WHeVxquU3sjtldCtfqZyRK3mhuieJxEHV9Wz3nyJ/C3M/BeiaI6MYXD3ZTl/vv6zuzYOwBbldUNJ7yZw2/UHxBfyzndCdD8Ph4cR61/vPAgfhbkPErokRdcYqKwkefOcpvMnkIiKxUIiIAiIgLKtJrhDgCDsIBHcVzmk+gWj60k0BTd71I+r8B1T2hdMihpPktGTjwzyzSXomcL4fEAj3arY/wBbf/VcrpToXj6E62Hc5o+1TIqDnDb+C99RZSogzojq7FzufMTzB1SIIzBsRzBWRi+jsfoyhXEVqVOoPvta74hcxpD0a4GpJph9En3HEj8r5HdCxemfszojrYvlHjDkXe6Q9FuJZJo1mVRsDgabvMHvC5bSOgcXh/73D1Gja7V1m/mbI8VjKqS5R0wvhLhmtlCUpuBNlRwWeDZMKbopgNS+wE87fR7FDJsp2iD1zyPxUPgJ7myqki++LK/B4GpXqtpU2EuJkbgNpJ3BXaMwFXEPFKmC5xJ5ATm47Bdet9HNA08JT1W3eQNZ8XPAbhwVqaHY/gz1GpVSwuS3o10ep4RkDrVHe2+LngNzeC3KIvUjFRWEeJKTk8vkIiKSpRrQMgAqoiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiA1WkOjmEr3q4em4+9qgO/M2D4rldI+izDPk0atSkdxio3xh3iu/RVlCMuUaRtnHhnkJ9FmLBMVqBE2JNQEjYSNUx3lStH+jbF03SamHMgg3qTls6u+PFeqIsnp4M2WstXuavQGhKeEp6jBLjd7zm4+Q3BbREWySSwjmlJyeWERFJAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAf//Z" alt="Mahsulot 1" class="mb-3 w-full h-32 object-cover rounded" />
+        <h3 class="font-semibold mb-1 text-lg">Mahsulot 1</h3>
+        <p class="text-gray-600 mb-2 flex-grow">Mahsulot 1 ta'rifi...</p>
+        <div class="flex justify-between items-center space-x-2">
+          <div class="font-semibold text-blue-600">1,000 so'm</div>
+          <div class="flex space-x-1">
+            <button class="buyBtn bg-blue-600 text-white py-1 px-3 rounded hover:bg-blue-700 text-sm">Sotib olish</button>
+            <button class="takeBtn bg-gray-300 text-gray-700 py-1 px-3 rounded hover:bg-gray-400 text-sm">Olish</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded shadow flex flex-col">
+        <img src="https://via.placeholder.com/150" alt="Mahsulot 2" class="mb-3 w-full h-32 object-cover rounded" />
+        <h3 class="font-semibold mb-1 text-lg">Mahsulot 2</h3>
+        <p class="text-gray-600 mb-2 flex-grow">Mahsulot 2 ta'rifi...</p>
+        <div class="flex justify-between items-center space-x-2">
+          <div class="font-semibold text-blue-600">2,000 so'm</div>
+          <div class="flex space-x-1">
+            <button class="buyBtn bg-blue-600 text-white py-1 px-3 rounded hover:bg-blue-700 text-sm">Sotib olish</button>
+            <button class="takeBtn bg-gray-300 text-gray-700 py-1 px-3 rounded hover:bg-gray-400 text-sm">Olish</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded shadow flex flex-col">
+        <img src="https://via.placeholder.com/150" alt="Mahsulot 2" class="mb-3 w-full h-32 object-cover rounded" />
+        <h3 class="font-semibold mb-1 text-lg">Mahsulot 2</h3>
+        <p class="text-gray-600 mb-2 flex-grow">Mahsulot 2 ta'rifi...</p>
+        <div class="flex justify-between items-center space-x-2">
+          <div class="font-semibold text-blue-600">2,000 so'm</div>
+          <div class="flex space-x-1">
+            <button class="buyBtn bg-blue-600 text-white py-1 px-3 rounded hover:bg-blue-700 text-sm">Sotib olish</button>
+            <button class="takeBtn bg-gray-300 text-gray-700 py-1 px-3 rounded hover:bg-gray-400 text-sm">Olish</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white p-4 rounded shadow flex flex-col">
+        <img src="https://via.placeholder.com/150" alt="Mahsulot 3" class="mb-3 w-full h-[] object-cover rounded" />
+        <h3 class="font-semibold mb-1 text-lg">Mahsulot 3</h3>
+        <p class="text-gray-600 mb-2 flex-grow">Mahsulot 3 ta'rifi...</p>
+        <div class="flex justify-between items-center space-x-2">
+          <div class="font-semibold text-blue-600">3,000 so'm</div>
+          <div class="flex space-x-1">
+            <button class="buyBtn bg-blue-600 text-white py-1 px-3 rounded hover:bg-blue-700 text-sm">Sotib olish</button>
+            <button class="takeBtn bg-gray-300 text-gray-700 py-1 px-3 rounded hover:bg-gray-400 text-sm">Olish</button>
+          </div>
+        </div>
+      </div>
+
+      
+
+    </div>
+  </main>
+
+  <script>
+    // Elementlar
+    const menuBtn = document.getElementById("menuBtn");
+    const mobileMenuSidebar = document.getElementById("mobileMenuSidebar");
+    const closeMenuBtn = document.getElementById("closeMenuBtn");
+    const cartBtn = document.getElementById("cartBtn");
+    const cartSidebar = document.getElementById("cartSidebar");
+    const cartItems = document.getElementById("cartItems");
+    const cartCount = document.getElementById("cartCount");
+    const checkoutBtn = document.getElementById("checkoutBtn");
+    const totalPriceDiv = document.getElementById("totalPrice");
+    const buyButtons = document.querySelectorAll(".buyBtn");
+    const takeButtons = document.querySelectorAll(".takeBtn");
+
+    let cart = [];
+
+    // Menu (mobil) ochish
+    menuBtn.addEventListener("click", () => {
+      mobileMenuSidebar.classList.remove("hidden");
+    });
+
+    // Menu (mobil) yopish
+    closeMenuBtn.addEventListener("click", () => {
+      mobileMenuSidebar.classList.add("hidden");
+    });
+
+    // Savatcha toggli (ochish/yopish)
+    cartBtn.addEventListener("click", () => {
+      cartSidebar.classList.toggle("hidden");
+    });
+
+    // Mahsulot sotib olish tugmasi bosilganda
+    buyButtons.forEach(button => {
+      button.addEventListener("click", (e) => {
+        const productDiv = e.target.closest("div.bg-white");
+        const productName = productDiv.querySelector("h3").innerText;
+        const priceText = productDiv.querySelector(".font-semibold.text-blue-600").innerText;
+        const price = parseInt(priceText.replace(/[^\d]/g, ""));
+        addToCart(productName, price);
+      });
+    });
+
+    // Mahsulot olish tugmasi bosilganda
+    takeButtons.forEach(button => {
+      button.addEventListener("click", (e) => {
+        const productDiv = e.target.closest("div.bg-white");
+        const productName = productDiv.querySelector("h3").innerText;
+        alert(`${productName} olindi!`);
+      });
+    });
+
+    // Savatchaga qo'shish funksiyasi
+    function addToCart(name, price) {
+      const existing = cart.find(item => item.name === name);
+      if (existing) {
+        existing.count++;
+      } else {
+        cart.push({name, price, count: 1});
+      }
+      updateCartUI();
+    }
+
+    // Savatcha UI yangilash
+    function updateCartUI() {
+      cartItems.innerHTML = "";
+      let total = 0;
+      let countItems = 0;
+
+      cart.forEach(item => {
+        const li = document.createElement("li");
+        li.className = "flex justify-between border-b pb-1";
+
+        li.innerHTML = `
+          <span>${item.name} x${item.count}</span>
+          <span>${item.price * item.count} so'm</span>
+        `;
+        cartItems.appendChild(li);
+
+        total += item.price * item.count;
+        countItems += item.count;
+      });
+
+      totalPriceDiv.innerText = `Umumiy narx: ${total.toLocaleString()} so'm`;
+      if (countItems > 0) {
+        cartCount.innerText = countItems;
+        cartCount.classList.remove("hidden");
+      } else {
+        cartCount.classList.add("hidden");
+      }
+    }
+
+    // Buyurtma qilish tugmasi
+    checkoutBtn.addEventListener("click", () => {
+      if (cart.length === 0) {
+        alert("Savatcha bo‘sh!");
+        return;
+      }
+      alert("Buyurtmangiz qabul qilindi. Rahmat!");
+      cart = [];
+      updateCartUI();
+      cartSidebar.classList.add("hidden");
+    });
+  </script>
+</body>
+</html>
